@@ -3,8 +3,8 @@ import { PlusOutlined } from '@ant-design/icons';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import type { Goods } from '@/types';
-import { useState, useRef } from 'react';
-import GoodsAddModal from './components/GoodsAddModal';
+import { useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 // TODO: 对接后端 API
 const mockGoods: Goods[] = [
@@ -41,8 +41,8 @@ const columns: ProColumns<Goods>[] = [
 ];
 
 export default function GoodsListPage() {
-  const [addModalOpen, setAddModalOpen] = useState(false);
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
+  const navigate = useNavigate();
 
   return (
     <PageContainer>
@@ -62,16 +62,11 @@ export default function GoodsListPage() {
             key="add"
             type="primary"
             icon={<PlusOutlined />}
-            onClick={() => setAddModalOpen(true)}
+            onClick={() => navigate('/goods/add')}
           >
             新增商品
           </Button>,
         ]}
-      />
-      <GoodsAddModal
-        open={addModalOpen}
-        onCancel={() => setAddModalOpen(false)}
-        onSuccess={() => actionRef.current?.reload()}
       />
     </PageContainer>
   );

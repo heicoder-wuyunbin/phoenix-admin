@@ -5,6 +5,7 @@ import BasicLayout from '@/layouts/BasicLayout';
 import LoginPage from '@/pages/login';
 import DashboardPage from '@/pages/dashboard';
 import GoodsListPage from '@/pages/goods/list';
+import GoodsAddPage from '@/pages/goods/add';
 import OrderListPage from '@/pages/order/list';
 import MemberListPage from '@/pages/member/list';
 import AdminListPage from '@/pages/system/admin';
@@ -18,6 +19,7 @@ function App() {
           <Route path="/" element={<BasicLayout />}>
             <Route index element={<DashboardPage />} />
             <Route path="goods/list" element={<GoodsListPage />} />
+            <Route path="goods/add" element={<GoodsAddPage />} />
             <Route path="order/list" element={<OrderListPage />} />
             <Route path="member/list" element={<MemberListPage />} />
             <Route path="system/admin" element={<AdminListPage />} />

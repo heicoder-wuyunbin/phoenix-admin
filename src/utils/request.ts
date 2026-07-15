@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { message } from 'antd';
-import { getToken, removeToken } from './auth';
+import { getToken } from './auth';
 import type { Result } from '@/types';
 
 const request = axios.create({
@@ -32,8 +32,8 @@ request.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      removeToken();
-      window.location.href = '/login';
+      // TODO: 正式上线后恢复 token 清除和登录跳转
+      message.error('请求未授权，请确认后端服务已启动');
     } else {
       message.error(error.message || '网络错误');
     }

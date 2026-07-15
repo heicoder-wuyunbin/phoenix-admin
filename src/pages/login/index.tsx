@@ -3,12 +3,30 @@ import { useNavigate } from 'react-router-dom';
 import { Form, Input, Button, message } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { login } from '@/services/auth';
+import { useAuthStore } from '@/store/useAuthStore';
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const { setAuth } = useAuthStore();
 
   const onFinish = async (values: { username: string; password: string }) => {
+    // 测试账号直接登录（不走后端）
+    if (values.username === 'admin' && values.password === 'admin') {
+      setAuth('test-token-admin', {
+        id: 1,
+        adminName: 'admin',
+        roleId: 0,
+        roleName: '超级管理员',
+        email: 'admin@phoenix.com',
+        lastLoginTime: new Date().toISOString(),
+        lastLoginIp: '127.0.0.1',
+      });
+      message.success('登录成功（测试账号）');
+      navigate('/');
+      return;
+    }
+
     setLoading(true);
     try {
       await login(values);

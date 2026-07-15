@@ -1,13 +1,21 @@
 import { Outlet, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { ProLayout } from '@ant-design/pro-components';
-import { Dropdown, Avatar } from 'antd';
+import { Dropdown } from 'antd';
 import { LogoutOutlined, UserOutlined } from '@ant-design/icons';
 import { useAuthStore } from '@/store/useAuthStore';
 import { menuData } from './menuData';
 
 export default function BasicLayout() {
   const navigate = useNavigate();
-  const { userInfo, clearAuth } = useAuthStore();
+  const { userInfo, clearAuth, token } = useAuthStore();
+
+  useEffect(() => {
+    // 如果没有 token，跳转到登录页
+    if (!token) {
+      navigate('/login');
+    }
+  }, [token, navigate]);
 
   const handleLogout = () => {
     clearAuth();

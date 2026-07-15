@@ -1,4 +1,3 @@
-import { Tag } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 import { PageContainer, ProTable } from '@ant-design/pro-components';

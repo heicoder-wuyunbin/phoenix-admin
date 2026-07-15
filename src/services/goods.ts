@@ -4,13 +4,30 @@ export interface GoodsAddParams {
   name: string;
   img?: string;
   sellPrice: number;
+  marketPrice?: number;
+  costPrice?: number;
   storeNums: number;
+  sort?: number;
+  keywords?: string;
+  content?: string;
   categoryId?: number;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  parentId: number;
+  sort: number;
 }
 
 /** 新增商品 */
 export async function addGoods(params: GoodsAddParams) {
   return request.post('/goods', params);
+}
+
+/** 获取商品分类列表 */
+export async function getCategories() {
+  return request.get('/goods/categories');
 }
 
 /** 获取商品列表 */
