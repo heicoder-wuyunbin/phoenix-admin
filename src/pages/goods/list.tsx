@@ -1,61 +1,100 @@
-import { Tag, Button } from 'antd';
+import { Tag, Button, Space, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
-import type { Goods } from '@/types';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-// TODO: 对接后端 API
-const mockGoods: Goods[] = [
-  {
-    id: 1, name: '测试商品A', categoryId: 1, categoryName: '电子产品',
-    brandId: 1, brandName: '品牌A', price: 299.00, store: 100, status: 1, createTime: '2026-07-10',
-  },
-  {
-    id: 2, name: '测试商品B', categoryId: 2, categoryName: '服装鞋帽',
-    brandId: 2, brandName: '品牌B', price: 159.00, store: 50, status: 0, createTime: '2026-07-11',
-  },
-  {
-    id: 3, name: '测试商品C', categoryId: 1, categoryName: '电子产品',
-    brandId: 1, brandName: '品牌A', price: 599.00, store: 0, status: 1, createTime: '2026-07-12',
-  },
-];
-
-const columns: ProColumns<Goods>[] = [
-  { title: 'ID', dataIndex: 'id', width: 60, search: false },
-  { title: '商品名称', dataIndex: 'name', ellipsis: true },
-  { title: '分类', dataIndex: 'categoryName', width: 120, search: false },
-  { title: '品牌', dataIndex: 'brandName', width: 100, search: false },
-  { title: '价格', dataIndex: 'price', width: 100, search: false, render: (_, r) => `¥${r.price.toFixed(2)}` },
-  { title: '库存', dataIndex: 'store', width: 80, search: false },
-  {
-    title: '状态', dataIndex: 'status', width: 80,
-    render: (_, r) => <Tag color={r.status === 1 ? 'green' : 'default'}>{r.status === 1 ? '上架' : '下架'}</Tag>,
-  },
-  { title: '创建时间', dataIndex: 'createTime', width: 120, search: false },
-  {
-    title: '操作', width: 120, search: false,
-    render: () => <a>编辑</a>,
-  },
-];
+import { getGoodsList, putOnSale, putOffSale, type GoodsItem } from '@/services/goods';
 
 export default function GoodsListPage() {
   const actionRef = useRef<ActionType>(null);
   const navigate = useNavigate();
+  const [statusLoading, setStatusLoading] = useState<Record<number, boolean>>({});
+
+  const handleToggleStatus = async (id: number, currentStatus: boolean) => {
+    setStatusLoading((prev) => ({ ...prev, [id]: true }));
+    try {
+      if (currentStatus) {
+        await putOffSale(id);
+        message.success('下架成功');
+      } else {
+        // 状态为 false 表示已下架/已删除，调用上架接口
+        await putOnSale(id);
+        message.success('上架成功');
+      }
+      actionRef.current?.reload();
+    } catch {
+      // 错误已由拦截器处理
+    } finally {
+      setStatusLoading((prev) => ({ ...prev, [id]: false }));
+    }
+  };
+
+  const handleDelete = () => {
+    // TODO: 实现回收站删除功能
+    message.info('回收站功能待实现');
+  };
+
+  const columns: ProColumns<GoodsItem>[] = [
+    { title: 'ID', dataIndex: 'id', width: 60, search: false },
+    { title: '商品名称', dataIndex: 'name', ellipsis: true },
+    { title: '分类', dataIndex: 'categoryName', width: 120, search: false },
+    {
+      title: '价格', dataIndex: 'price', width: 100, search: false,
+      render: (_, r) => `¥${r.price.toFixed(2)}`,
+    },
+    { title: '销量', dataIndex: 'sales', width: 70, search: false },
+    { title: '库存', dataIndex: 'stock', width: 70, search: false },
+    {
+      title: '状态', dataIndex: 'isDel', width: 80, search: false,
+      render: (_, r) => {
+        // isDel = false 表示上架, true 表示下架/删除
+        const isOnSale = !r.isDel;
+        return <Tag color={isOnSale ? 'green' : 'default'}>{isOnSale ? '上架' : '下架'}</Tag>;
+      },
+    },
+    {
+      title: '操作', width: 180, search: false,
+      render: (_, r) => (
+        <Space>
+          <Button
+            type="link"
+            size="small"
+            loading={statusLoading[r.id]}
+            onClick={() => handleToggleStatus(r.id, !r.isDel)}
+          >
+            {r.isDel ? '上架' : '下架'}
+          </Button>
+          <Button type="link" size="small" disabled>
+            编辑
+          </Button>
+          <Button type="link" size="small" danger onClick={handleDelete}>
+            删除
+          </Button>
+        </Space>
+      ),
+    },
+  ];
 
   return (
     <PageContainer>
-      <ProTable<Goods>
+      <ProTable<GoodsItem>
         columns={columns}
         actionRef={actionRef}
-        request={async (params) => ({
-          data: mockGoods.filter((g) => !params.name || g.name.includes(params.name)),
-          total: mockGoods.length,
-          success: true,
-        })}
+        request={async (params) => {
+          const res = await getGoodsList({
+            pageNum: params.current,
+            pageSize: params.pageSize,
+          });
+          const pageData = res.data.data;
+          return {
+            data: pageData.records || [],
+            success: true,
+            total: pageData.total || 0,
+          };
+        }}
         rowKey="id"
-        search={{ labelWidth: 'auto' }}
+        search={false}
         pagination={{ pageSize: 10 }}
         toolBarRender={() => [
           <Button
