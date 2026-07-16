@@ -27,7 +27,7 @@ export async function addGoods(params: GoodsAddParams) {
 
 /** 获取商品分类列表 */
 export async function getCategories() {
-  return request.get('/goods/categories');
+  return request.get('/category/list');
 }
 
 /** 获取商品列表 */
